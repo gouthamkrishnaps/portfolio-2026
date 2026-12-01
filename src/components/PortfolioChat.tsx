@@ -173,9 +173,43 @@ export default function PortfolioChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [quotedMessage, setQuotedMessage] = useState<Message | null>(null);
+  const [mobileBox, setMobileBox] = useState<{ top: number; height: number } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileBox(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      const offsetTop = vv ? vv.offsetTop : 0;
+      const topClearance = 78; // stays cleanly below the mobile navbar
+      const bottomGap = 12;
+      setMobileBox({
+        top: offsetTop + topClearance,
+        height: Math.max(220, vh - topClearance - bottomGap),
+      });
+    };
+
+    const rafId = requestAnimationFrame(updateViewport);
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", updateViewport);
+    vv?.addEventListener("scroll", updateViewport);
+    window.addEventListener("resize", updateViewport);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      vv?.removeEventListener("resize", updateViewport);
+      vv?.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleOpen = () => {
@@ -291,7 +325,14 @@ export default function PortfolioChat() {
   const showStarters = messages.length === 1 && !isLoading;
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
+    <div
+      className={`fixed z-40 flex flex-col items-end ${
+        isOpen && mobileBox
+          ? "left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:top-auto"
+          : "bottom-4 right-4 sm:bottom-6 sm:right-6"
+      }`}
+      style={isOpen && mobileBox ? { top: `${mobileBox.top}px` } : undefined}
+    >
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -301,14 +342,19 @@ export default function PortfolioChat() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-label="Goutham's Twin"
-            className={`mb-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden transition-[width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            style={
+              mobileBox
+                ? { height: `${mobileBox.height}px`, maxHeight: `${mobileBox.height}px` }
+                : undefined
+            }
+            className={`sm:mb-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isExpanded
-                ? "w-[calc(100vw-2rem)] sm:w-[min(92vw,720px)] h-[calc(100vh-11rem)] max-h-[calc(100vh-11rem)]"
-                : "w-[calc(100vw-2rem)] sm:w-[440px] md:w-[480px] h-[540px] sm:h-[600px] max-h-[calc(100vh-11rem)]"
+                ? "w-full sm:w-[min(92vw,720px)] sm:h-[calc(100dvh-11rem)] sm:max-h-[calc(100dvh-11rem)]"
+                : "w-full sm:w-[440px] md:w-[480px] sm:h-[600px] sm:max-h-[calc(100dvh-11rem)]"
             }`}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/50">
+            <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-zinc-200/70 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/50">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                   <Sparkles size={15} />
@@ -356,7 +402,7 @@ export default function PortfolioChat() {
             {/* Messages */}
             <div
               data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3"
             >
               {messages.map((msg) => (
                 <div
@@ -510,7 +556,9 @@ export default function PortfolioChat() {
           if (!isOpen) requestAnimationFrame(() => inputRef.current?.focus());
         }}
         aria-label={isOpen ? "Close Goutham's Twin" : "Open Goutham's Twin"}
-        className="group flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full border border-indigo-500/30 bg-white/90 dark:bg-zinc-900/90 hover:border-indigo-500/60 text-zinc-900 dark:text-zinc-100 shadow-lg shadow-indigo-500/10 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer focus-ring"
+        className={`group items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full border border-indigo-500/30 bg-white/90 dark:bg-zinc-900/90 hover:border-indigo-500/60 text-zinc-900 dark:text-zinc-100 shadow-lg shadow-indigo-500/10 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 cursor-pointer focus-ring ${
+          isOpen ? "hidden sm:flex" : "flex"
+        }`}
       >
         {isOpen ? (
           <X size={17} className="text-indigo-500 dark:text-indigo-400" />

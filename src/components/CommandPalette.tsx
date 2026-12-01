@@ -18,6 +18,7 @@ import {
   Moon,
   Download,
   CornerDownLeft,
+  Sparkles,
 } from "lucide-react";
 
 interface PaletteItem {
@@ -163,6 +164,13 @@ export default function CommandPalette() {
         icon: Mail,
       },
       {
+        id: "ask-ai",
+        label: "Ask Goutham's Twin",
+        group: "Actions",
+        keywords: "chat bot twin ai assistant question",
+        icon: Sparkles,
+      },
+      {
         id: "copy-email",
         label: copied ? "Copied: gouthamkrishnaps02@gmail.com" : "Copy Email Address",
         group: "Actions",
@@ -197,6 +205,11 @@ export default function CommandPalette() {
         } else {
           router.push(`/#${id}`);
         }
+        return;
+      }
+      if (id === "ask-ai") {
+        closeDialog();
+        window.dispatchEvent(new Event("open-portfolio-chat"));
         return;
       }
       if (id === "copy-email") {

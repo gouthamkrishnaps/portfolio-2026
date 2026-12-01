@@ -5,6 +5,7 @@ import ThemeProvider from "../components/ThemeProvider";
 import Navbar from "../components/Navbar";
 import ScrollProgress from "../components/ScrollProgress";
 import CustomCursor from "../components/CustomCursor";
+import PortfolioChat from "../components/PortfolioChat";
 import { Analytics } from "@vercel/analytics/react";
 
 const inter = Inter({
@@ -137,6 +138,7 @@ export default function RootLayout({
           <Navbar />
           {children}
           <ScrollProgress />
+          <PortfolioChat />
           <Analytics />
         </ThemeProvider>
       </body>

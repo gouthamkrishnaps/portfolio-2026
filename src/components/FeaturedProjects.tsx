@@ -228,13 +228,7 @@ export default function FeaturedProjects() {
         {/* ============================================================
            LOWER SECTION: Horizontal Ribbon Project Switcher
            ============================================================ */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 24 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-4 sm:mt-5 flex flex-col gap-3 w-full min-w-0"
-        >
+        <div className="mt-4 sm:mt-5 flex flex-col gap-3 w-full min-w-0">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-tertiary px-2">
             <span>NAVIGATE SHOWCASE</span>
             <div className="flex gap-2.5">
@@ -257,9 +251,20 @@ export default function FeaturedProjects() {
             </div>
           </div>
 
-          {/* Horizontal scrollbar carousel track */}
-          <div
+          {/* Horizontal scrollbar carousel track (staggered bubble-pop) */}
+          <motion.div
             ref={containerRef}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.08,
+                },
+              },
+            }}
             className="relative flex gap-4 overflow-x-auto pt-3 pb-4 px-1 scrollbar-none snap-x snap-mandatory w-full max-w-full min-w-0"
           >
             {visibleProjects.map((project, idx) => {
@@ -267,13 +272,23 @@ export default function FeaturedProjects() {
               return (
                 <motion.button
                   key={project.id}
-                  initial={{ opacity: 0, scale: 0.88 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: Math.min(idx * 0.06, 0.25), ease: [0.16, 1, 0.3, 1] }}
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.72, y: 18 },
+                    visible: {
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: {
+                        type: "spring",
+                        stiffness: 320,
+                        damping: 20,
+                        mass: 0.7,
+                      },
+                    },
+                  }}
                   onClick={() => setActiveIndex(idx)}
                   suppressHydrationWarning
-                  className={`group flex-shrink-0 snap-start w-[240px] sm:w-[270px] md:w-[295px] flex flex-col gap-2.5 p-2.5 sm:p-3 rounded-2xl border text-left transition-all duration-300 relative cursor-pointer overflow-hidden ${
+                  className={`group flex-shrink-0 snap-start w-[240px] sm:w-[270px] md:w-[295px] flex flex-col gap-2.5 p-2.5 sm:p-3 rounded-2xl border text-left transition-[colors,box-shadow,background-color,border-color] duration-300 relative cursor-pointer overflow-hidden ${
                     isActive 
                       ? "border-cyan-500/50 bg-cyan-500/5 text-cyan-600 dark:text-cyan-400 shadow-[0_0_18px_rgba(6,182,212,0.16)]" 
                       : "border-surface-border bg-surface/15 hover:bg-surface/40 text-text-muted hover:text-slate-900 dark:hover:text-white"
@@ -324,8 +339,8 @@ export default function FeaturedProjects() {
                 </motion.button>
               );
             })}
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
       </div>
     </section>

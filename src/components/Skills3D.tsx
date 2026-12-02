@@ -177,8 +177,32 @@ export default function Skills3D() {
 
     // --- PHYSICS & PERSPECTIVE TICK ---
     let animId: number;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hasEntered = prefersReducedMotion;
+    let enterStart: number | null = prefersReducedMotion ? 0 : null;
+    const convergeDuration = 1100;
 
-    const tick = () => {
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasEntered) {
+          hasEntered = true;
+          enterStart = performance.now();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    visibilityObserver.observe(container);
+
+    const tick = (now: number) => {
+      // Smoothly converge from scattered positions into the 3D sphere on first view
+      let converge = 1;
+      if (!hasEntered) {
+        converge = 0;
+      } else if (enterStart !== null && !prefersReducedMotion) {
+        const elapsed = Math.min(1, (now - enterStart) / convergeDuration);
+        converge = 1 - Math.pow(1 - elapsed, 3); // easeOutCubic
+      }
+
       // Damping / Friction LERP
       speedX.current += (targetSpeedX.current - speedX.current) * 0.08;
       speedY.current += (targetSpeedY.current - speedY.current) * 0.08;
@@ -214,16 +238,24 @@ export default function Skills3D() {
         const el = elementRefs.current[idx];
         if (el) {
           const r = radiusRef.current;
+
+          // Scattered outward offset that collapses to 0 as converge -> 1
+          const spread = 1 - converge;
+          const scatterAngle = idx * 2.39996; // golden angle for even scatter
+          const scatterDist = r * 1.45 * spread;
+          const scatterX = Math.cos(scatterAngle) * scatterDist;
+          const scatterY = Math.sin(scatterAngle) * scatterDist * 0.85;
           
           // Project using normalized coordinates multiplied by dynamic radius
-          const px = x2 * r;
-          const py = y1 * r;
-          const pz = z2 * r;
+          const px = x2 * r + scatterX;
+          const py = y1 * r + scatterY;
+          const pz = z2 * r - spread * 220;
 
           // Depth projection factor: 1 is closest, 0 is furthest
           const depth = (z2 + 1) / 2;
-          const scale = depth * 0.38 + 0.65; // range: [0.65, 1.03]
-          const opacity = depth * 0.7 + 0.3; // range: [0.3, 1.0]
+          const baseScale = depth * 0.38 + 0.65; // range: [0.65, 1.03]
+          const scale = baseScale * (0.45 + 0.55 * converge);
+          const opacity = (depth * 0.7 + 0.3) * converge;
           const zIndex = Math.round(pz + r);
 
           el.style.transform = `translate3d(${px}px, ${py}px, ${pz}px) scale(${scale})`;
@@ -235,11 +267,12 @@ export default function Skills3D() {
       animId = requestAnimationFrame(tick);
     };
 
-    tick();
+    animId = requestAnimationFrame(tick);
 
     // --- CLEANUP ---
     return () => {
       cancelAnimationFrame(animId);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
 
       container.removeEventListener("mousemove", handleMouseMoveHover);

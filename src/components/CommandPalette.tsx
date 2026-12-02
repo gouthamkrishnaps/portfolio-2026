@@ -277,7 +277,7 @@ export default function CommandPalette() {
           onKeyDown={handleInputKeyDown}
           placeholder="Jump to section or run an action..."
           aria-label="Search commands"
-          className="w-full bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+          className="w-full bg-transparent text-base sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
         />
         <button
           type="button"

@@ -189,8 +189,8 @@ export default function PortfolioChat() {
       const vv = window.visualViewport;
       const vh = vv ? vv.height : window.innerHeight;
       const offsetTop = vv ? vv.offsetTop : 0;
-      const topClearance = 78; // stays cleanly below the mobile navbar
-      const bottomGap = 12;
+      const topClearance = isExpanded ? 0 : 78;
+      const bottomGap = isExpanded ? 0 : 12;
       setMobileBox({
         top: offsetTop + topClearance,
         height: Math.max(220, vh - topClearance - bottomGap),
@@ -209,7 +209,16 @@ export default function PortfolioChat() {
       vv?.removeEventListener("scroll", updateViewport);
       window.removeEventListener("resize", updateViewport);
     };
-  }, [isOpen]);
+  }, [isOpen, isExpanded]);
+
+  useEffect(() => {
+    if (!isOpen || !isExpanded || !mobileBox) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isExpanded, mobileBox]);
 
   useEffect(() => {
     const handleOpen = () => {
@@ -326,10 +335,12 @@ export default function PortfolioChat() {
 
   return (
     <div
-      className={`fixed z-40 flex flex-col items-end ${
+      className={`fixed flex flex-col items-end ${
         isOpen && mobileBox
-          ? "left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:top-auto"
-          : "bottom-4 right-4 sm:bottom-6 sm:right-6"
+          ? isExpanded
+            ? "left-0 right-0 z-[70] sm:z-40 sm:left-auto sm:right-6 sm:bottom-6 sm:top-auto"
+            : "left-3 right-3 z-40 sm:left-auto sm:right-6 sm:bottom-6 sm:top-auto"
+          : "bottom-4 right-4 z-40 sm:bottom-6 sm:right-6"
       }`}
       style={isOpen && mobileBox ? { top: `${mobileBox.top}px` } : undefined}
     >
@@ -347,10 +358,10 @@ export default function PortfolioChat() {
                 ? { height: `${mobileBox.height}px`, maxHeight: `${mobileBox.height}px` }
                 : undefined
             }
-            className={`sm:mb-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`sm:mb-3 border-zinc-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden transition-[width,height] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isExpanded
-                ? "w-full sm:w-[min(92vw,720px)] sm:h-[calc(100dvh-11rem)] sm:max-h-[calc(100dvh-11rem)]"
-                : "w-full sm:w-[440px] md:w-[480px] sm:h-[600px] sm:max-h-[calc(100dvh-11rem)]"
+                ? "w-full rounded-none border-0 sm:rounded-2xl sm:border sm:w-[min(92vw,720px)] sm:h-[calc(100dvh-11rem)] sm:max-h-[calc(100dvh-11rem)]"
+                : "w-full rounded-2xl border sm:w-[440px] md:w-[480px] sm:h-[600px] sm:max-h-[calc(100dvh-11rem)]"
             }`}
           >
             {/* Header */}
@@ -533,7 +544,7 @@ export default function PortfolioChat() {
                 maxLength={500}
                 placeholder="Ask about Goutham..."
                 aria-label="Ask Goutham AI a question"
-                className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500/60"
+                className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-base sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500/60"
               />
               <button
                 type="submit"
@@ -566,7 +577,7 @@ export default function PortfolioChat() {
           <MessageSquare size={17} className="text-indigo-500 dark:text-indigo-400" />
         )}
         <span className="text-xs font-semibold tracking-wide">
-          {isOpen ? "Close" : "Ask Twin"}
+          {isOpen ? "Close" : "Ask AI"}
         </span>
       </button>
     </div>
